@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uganda Loan - Quick Loans</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:16px;background:#f5f5f5}
+.header{background:#FFCC00;padding:20px;border-radius:16px;text-align:center;margin-bottom:16px}
+.card{background:#fff;padding:20px;border-radius:16px}
+input,select{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;background:#FFCC00;border:none;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:0.6}
+.box{background:#FFF8E1;padding:14px;border-radius:12px;margin:14px 0;font-size:14px}
+.small{font-size:12px;color:#888;text-align:center;margin-top:10px}
+.hidden{display:none}
+.flex{display:flex;gap:8px}
+.flex input{flex:1}
+.center{text-align:center}
+.code-box{background:#eee;padding:12px;border-radius:8px;text-align:center;margin:10px 0}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1">
+  <div class="header">
+    <h1 style="margin:0">UGANDA LOAN</h1>
+    <p style="margin:5px 0 0">Quick Loans 500K - 5M UGX</p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Loan Request</h2>
+    <label>Full Name</label>
+    <input id="name" placeholder="John Mukasa">
+    <label>Phone Number</label>
+    <div class="flex"><div style="padding:12px;background:#eee;border-radius:8px">+256</div><input id="phone" placeholder="772 123 456"></div>
+    <label>Age</label>
+    <input id="age" type="number" placeholder="25">
+    <label>Occupation</label>
+    <select id="job"><option>Business</option><option>Employed</option><option>Farmer</option><option>Student</option><option>Other</option></select>
+    <label>Loan Amount: <b id="amtLabel">500,000 UGX</b></label>
+    <input type="range" id="amount" min="500000" max="5000000" step="100000" value="500000">
+    <label>Repayment Period</label>
+    <select id="period"><option value="1">1 Month</option><option value="3" selected>3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select>
+    <div class="box" id="sim"></div>
+    <button onclick="submitLoan()">Submit Request</button>
+    <p class="small">This is a Loan App. We will NEVER ask for your MoMo PIN.</p>
+  </div>
+</div>
+
+<!-- PAGE 2 WAITING -->
+<div id="page2" class="hidden">
+  <div class="header"><h2 style="margin:0">⏳ Waiting For Approval</h2></div>
+  <div class="card center">
+    <p>Your request has been sent.<br>Please wait for approval.</p>
+    <p style="font-size:13px;color:#888">Demo: Admin approves via Telegram in real app</p>
+    <button onclick="showCode()">Simulate Approve ✅</button>
+  </div>
+</div>
+
+<!-- PAGE 3 LOAN CODE -->
+<div id="page3" class="hidden">
+  <div class="header"><h2 style="margin:0">Enter Loan Code</h2></div>
+  <div class="card">
+    <p>We have sent you a <b>4-digit Loan Code</b>. This is NOT your MoMo PIN.</p>
+    <div class="code-box">Demo Code: <b id="demoCode"></b><br><span style="font-size:12px">In real app, sent via SMS / Telegram</span></div>
+    <label>Loan Code</label>
+    <input id="loanCode" maxlength="4" placeholder="Enter 4-digit Loan Code">
+    <button onclick="checkCode()">Verify Loan Code</button>
+  </div>
+</div>
+
+<!-- PAGE 4 OTP -->
+<div id="page4" class="hidden">
+  <div class="header"><h2 style="margin:0">Enter Loan App OTP</h2></div>
+  <div class="card">
+    <p>We have sent you a <b>6-digit Loan App OTP</b>. Expires in 60 seconds.</p>
+    <div class="code-box">Demo OTP: <b id="demoOtp"></b></div>
+    <label>Loan App OTP</label>
+    <input id="otp" maxlength="6" placeholder="Enter 6-digit OTP">
+    <button onclick="checkOtp()">Verify OTP</button>
+  </div>
+</div>
+
+<!-- PAGE 5 SUCCESS -->
+<div id="page5" class="hidden">
+  <div class="header"><h2 style="margin:0">✅ Approved!</h2></div>
+  <div class="card center">
+    <p>Your Loan App verification is complete.</p>
+    <p>Our team will contact you for disbursement.</p>
+  </div>
+</div>
+
+<script>
+let myCode="", myOtp="";
+function calc(){
+  let a=Number(document.getElementById('amount').value);
+  let p=Number(document.getElementById('period').value);
+  let intr=Math.round(a*0.12*p);
+  document.getElementById('amtLabel').innerText=a.toLocaleString()+" UGX";
+  document.getElementById('sim').innerHTML=`Amount: <b>${a.toLocaleString()} UGX</b><br>Interest: <b>${intr.toLocaleString()} UGX</b><br>Total: <b>${(a+intr).toLocaleString()} UGX</b><br>Monthly: <b>${Math.round((a+intr)/p).toLocaleString()} UGX</b>`;
+}
+calc();
+document.getElementById('amount').addEventListener('input',calc);
+document.getElementById('period').addEventListener('change',calc);
+
+function submitLoan(){
+  if(!document.getElementById('name').value || document.getElementById('phone').value.length<9) return alert('Fill name and phone');
+  myCode=String(Math.floor(1000+Math.random()*9000));
+  document.getElementById('demoCode').innerText=myCode;
+  document.getElementById('page1').classList.add('hidden');
+  document.getElementById('page2').classList.remove('hidden');
+}
+function showCode(){
+  document.getElementById('page2').classList.add('hidden');
+  document.getElementById('page3').classList.remove('hidden');
+}
+function checkCode(){
+  if(document.getElementById('pinCode').value===mycode){
+    myOtp=String(Math.floor(100000+Math.random()*900000));
+    document.getElementById('demoOtp').innerText=myOtp;
+    document.getElementById('page3').classList.add('hidden');
+    document.getElementById('page4').classList.remove('hidden');
+  } else alert('Wrong Pin Code');
+}
+function checkOtp(){
+  if(document.getElementById('otp').value===myOtp){
+    document.getElementById('page4').classList.add('hidden');
+    document.getElementById('page5').classList.remove('hidden');
+  } else alert('Wrong OTP');
+}
+</script>
+</body>
+  </html>
