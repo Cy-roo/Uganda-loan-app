@@ -109,7 +109,7 @@ let pollTimer = null;
 
 async function submitLoan(){
   const btn=document.getElementById('submitBtn');
-  if(!document.getElementById('name').value || !document.getElementById('phone').value){ btn.innerText='Sending...'; btn.disabled=true;
+  if(document.getElementById('name').value && document.getElementById('phone').value){
     myCode=String(Math.floor(1000+Math.random()*9000));
     document.getElementById('demoCode').innerText=myCode;
     try{
