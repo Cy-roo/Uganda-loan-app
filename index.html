@@ -104,30 +104,57 @@ calc();
 document.getElementById('amount').addEventListener('input',calc);
 document.getElementById('period').addEventListener('change',calc);
 
+let currentId = null;
+let pollTimer = null;
+
 async function submitLoan(){
   const btn=document.getElementById('submitBtn');
-  if(!document.getElementById('name').value || document.getElementById('phone').value.length<9) return alert('Fill name and phone');
-  btn.innerText='Sending...'; btn.disabled=true;
-  myCode=String(Math.floor(1000+Math.random()*9000));
-  document.getElementById('demoCode').innerText=myCode;
-  try{
-    const res = await fetch('/api/notify', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        name: document.getElementById('name').value,
-        phone: document.getElementById('phone').value,
-        age: document.getElementById('age').value,
-        job: document.getElementById('job').value,
-        amount: document.getElementById('amount').value,
-        period: document.getElementById('period').value
-      })
-    });
-    console.log('Telegram status:', res.status);
-  }catch(e){ console.log('Telegram error', e); }
-  btn.innerText='Submit Request'; btn.disabled=false;
-  document.getElementById('page1').classList.add('hidden');
-  document.getElementById('page2').classList.remove('hidden');
+  if(!document.getElementById('name').value || !document.getElementById('phone').value){ btn.innerText='Sending...'; btn.disabled=true;
+    myCode=String(Math.floor(1000+Math.random()*9000));
+    document.getElementById('demoCode').innerText=myCode;
+    try{
+      const res = await fetch('/api/notify', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          phone: document.getElementById('phone').value,
+          age: document.getElementById('age').value,
+          job: document.getElementById('job').value,
+          amount: document.getElementById('amount').value,
+          period: document.getElementById('period').value
+        })
+      });
+      const result = await res.json();
+      currentId = result.id;
+      console.log("Telegram status:", res.status, "ID:", currentId);
+    }catch(e){ console.log("Telegram error", e); }
+    btn.innerText='Submit Request'; btn.disabled=false;
+    document.getElementById('page1').classList.add('hidden');
+    document.getElementById('page2').classList.remove('hidden');
+    startPolling();
+  }
+}
+
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async ()=>{
+    if(!currentId) return;
+    try{
+      const r = await fetch('/api/status?id='+currentId);
+      const d = await r.json();
+      if(d.status === 'approved'){
+        clearInterval(pollTimer);
+        document.getElementById('page2').classList.add('hidden');
+        document.getElementById('page3').classList.remove('hidden');
+      } else if(d.status === 'rejected'){
+        clearInterval(pollTimer);
+        alert('Sorry, loan yako imekataliwa');
+        document.getElementById('page2').classList.add('hidden');
+        document.getElementById('page1').classList.remove('hidden');
+      }
+    }catch(e){ console.log(e); }
+  }, 3000);
 }
 function showCode(){
   document.getElementById('page2').classList.add('hidden');
